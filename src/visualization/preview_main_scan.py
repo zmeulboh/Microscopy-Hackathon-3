@@ -1,47 +1,39 @@
-"""Save the main AFM scan's Amplitude2 channel as a 16-bit PNG for visual inspection.
+"""Render the AFM scan: every channel with its histogram, plus a lossless 16-bit PNG of the
+Amplitude2 channel, which is the image the agent's candidate patches are cropped from."""
 
-The starter notebook uses Amplitude2 as the image the agent's patches come from,
-so this preview shows what the agent "sees".
-"""
-
-import struct
-from pathlib import Path
-
+import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[2]
-SCAN_PATH = ROOT / "dataset" / "scan_main_0000.ibw"
-PREVIEW_PATH = ROOT / "dataset_preview" / "scan_main_0000_amplitude2.png"
-
-CHANNELS = ("Height", "Amplitude1", "Amplitude2", "Phase1", "Phase2", "Frequency")
-
-# Igor Binary Wave v5 layout (little-endian float32 data).
-NPNTS_OFFSET = 76
-DIMS_OFFSET = 132
-DATA_OFFSET = 380
-
-
-def load_ibw(path: Path) -> np.ndarray:
-    """Return the wave data as an array of shape (channels, height, width)."""
-    raw = path.read_bytes()
-    (n_points,) = struct.unpack_from("<i", raw, NPNTS_OFFSET)
-    dims = [d for d in struct.unpack_from("<4i", raw, DIMS_OFFSET) if d > 0]
-    data = np.frombuffer(raw, dtype="<f4", count=n_points, offset=DATA_OFFSET)
-    return np.moveaxis(data.reshape(dims, order="F"), -1, 0)
+from src.data import AGENT_CHANNEL, PREVIEW, ROOT, load_scan, normalize
+from src.visualization import save
 
 
 def to_uint16(image: np.ndarray) -> np.ndarray:
-    """Min-max normalise to the full 16-bit range."""
-    normalised = (image - image.min()) / (image.max() - image.min())
-    return np.round(normalised * np.iinfo(np.uint16).max).astype(np.uint16)
+    """Min-max scale to the full 16-bit range."""
+    return np.round(normalize(image) * np.iinfo(np.uint16).max).astype(np.uint16)
+
+
+def plot_channels(scan: dict[str, np.ndarray]) -> plt.Figure:
+    fig, axes = plt.subplots(2, len(scan), figsize=(3.2 * len(scan), 6.2))
+    for (name, channel), img_ax, hist_ax in zip(scan.items(), *axes):
+        low, high = np.percentile(channel, [1, 99])
+        img_ax.imshow(channel, cmap="gray", vmin=low, vmax=high)
+        img_ax.set_title(f"{name}{'  (agent)' if name == AGENT_CHANNEL else ''}")
+        img_ax.axis("off")
+        hist_ax.hist(channel.ravel(), bins=100, range=(low, high), color="gray")
+        hist_ax.set_yticks([])
+        hist_ax.tick_params(labelsize=7)
+    fig.suptitle("Scan channels (raw values, display clipped to 1st–99th percentile)")
+    return fig
 
 
 def main() -> None:
-    channel = load_ibw(SCAN_PATH)[CHANNELS.index("Amplitude2")].T
-    PREVIEW_PATH.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(to_uint16(channel)).save(PREVIEW_PATH)
-    print(f"Saved {PREVIEW_PATH.relative_to(ROOT)}")
+    scan = load_scan()
+    save(plot_channels(scan), "scan/channels.png")
+    path = PREVIEW / "scan" / "amplitude2_16bit.png"
+    Image.fromarray(to_uint16(scan[AGENT_CHANNEL])).save(path)
+    print(f"Saved {path.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
