@@ -12,3 +12,10 @@
 - 2026-12-16 – Added `trajectories/offered_density_gpt_0_gpt_1.png` (offers to GPT 0/1 only).
 - 2026-12-16 – Installed igor2 (0.5.17), added to `requirements.txt`; `load_ibw` now uses `igor2.binarywave` like the starter notebook.
 - 2026-12-16 – Found and fixed a bug in the old hand-written parser (read data from byte 380 instead of 384 → images shifted one column); regenerated all of `dataset_preview/`.
+- 2026-12-16 – Installed scipy 1.18.1 and scikit-image 0.26.0 (added to `requirements.txt`).
+- 2026-12-16 – Added 14 features: walls, stripes, flatness, composition (`src/features.py`), controls and unseen-channel context (`src/feature_table.py`, new: one table of all candidates × all features).
+- 2026-12-16 – Rewrote `preview_patch_stats` (all features × all 10 runs): new `single_feature_accuracy.png`, `feature_correlation.png`, `feature_examples.png`, `wall_detection.png`; percentile heatmap now marks 95 % significance.
+- 2026-12-16 – Installed scikit-learn 1.10.0 (added to `requirements.txt`).
+- 2026-12-16 – Added `src/choice_model.py` (softmax choice model, tie-aware metrics, repeated CV), `src/ceiling.py` (gradient-boosting ceiling, pixel PCA), `src/fit_models.py` (runs everything → `results/`); `load_feature_table()` caches the feature CSV.
+- 2026-12-16 – First run of `python -m src.fit_models` (5.2 min): `results/accuracy.png/.csv`, `weights.png/.csv`, `misses_gpt_*.png`, `summary.md`.
+- 2026-12-16 – Wrote `docs/research/results.md` (data facts, findings, formula results, caveats).

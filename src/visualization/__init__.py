@@ -10,9 +10,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 from src.data import PREVIEW, ROOT  # noqa: E402
 
 
-def save(fig: plt.Figure, relative_path: str) -> Path:
-    """Save a figure under `dataset_preview/` and close it."""
-    path = PREVIEW / relative_path
+def save(fig: plt.Figure, relative_path: str, root: Path = PREVIEW) -> Path:
+    """Save a figure under `root` (default `dataset_preview/`) and close it."""
+    path = root / relative_path
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=130, bbox_inches="tight")
     plt.close(fig)

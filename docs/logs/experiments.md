@@ -12,4 +12,15 @@
 - 2026-12-16 – Candidate order across traces → GPT 0, GPT 1 and all sims: same windows in the same order, 100/100 steps; GPT 2: 0/100, overlap with GPT 0 windows (70/2000) equals chance.
 - 2026-12-16 – Offered-window coverage → even across the interior (~14 windows/pixel, random blobs 2–30) in both pools; 20-px edge band covered half as often (geometry). Selection hot spots are not caused by uneven offering.
 - 2026-12-16 – Re-located candidates with the igor2-loaded scan → all 20,000 still exact; columns shift by −1, so `position` = (col+10, row+10) = patch centre (the earlier col+9 was the parser bug).
+- 2026-12-16 – Wall detector calibration → line filter alone flags stripe bands; line filter (Sato σ=1 > 0.05) + brightness < 35 % of local background traces walls, rarely stripes.
+- 2026-12-16 – New features, picked vs offered → GPT 0: wall 91/60 %, centred wall 60/30 %, junction 20/3 %, polarity boundary 94/51 %. GPT 1: fewer walls 41/60 %, centred 15/30 %, boundary 29/51 %. GPT 2: stripes 65/21 %, walls 19/63 %.
+- 2026-12-16 – Sims with new features → sim 3 = strong structure through centre (`boundary_at_border`↓ 55 %, centred wall 73/30 %); sims 4/6 stripes (79/68 % vs 22 %), sim 4 `anisotropy`↑ 51 %; sim 5 walls + stripes, `anisotropy`↑ 35 %.
+- 2026-12-16 – Best single-feature top-1 for GPT → patch features ≤ 15 % (GPT 0), 22 % (GPT 1), 37 % (GPT 2, `coarse_std`↓); `dist_nearest_visited`↓ 32–36 % for GPT 0/2 but also 49–55 % for memoryless sims 0/1 → region preference, not memory.
+- 2026-12-16 – Feature correlation → redundant clusters: {gradient, edge_density, laplacian_var, fine_std} ρ≈0.9–1; {std, contrast, coarse_std, entropy} ρ≈0.9; mean ≈ Amplitude1_mean. Junctions, periodicity, anisotropy, boundary_at_border, n_regions are new, independent information.
+- 2026-12-16 – Formula (9 features, softmax, λ=1), 5-fold×3 CV top-1 → GPT 0 26 %, GPT 1 25 %, GPT 2 41 % (best single feature 10/18/37 %); top-3 49/54/75 %; mean rank 5.2/5.1/3.2 (random 10.5).
+- 2026-12-16 – Sim validation of formula → recovers sim 0 mean+, sim 1 mean−, sim 2 coarse/fine_std−, sim 3 boundary_at_border−, sim 4 anisotropy+. Method trusted.
+- 2026-12-16 – Black-box ceiling (boosting) → GPT 0 25–27 %, GPT 1 27–30 %, GPT 2 44–49 % ≈ formula; but boosting only 78–84 % on sims 0/1 (single feature 99 %) → weak ceiling, underestimates.
+- 2026-12-16 – History variant → +3 GPT 0, +2 GPT 1, +10 GPT 2, +32 sim 5 points; pixels add +26 for sim 5 → sim 5 has a visual cue we miss.
+- 2026-12-16 – Penalty check λ 0.1/1/10 → GPT accuracy unchanged; sims 0–2 lose 5–14 points at λ ≥ 1.
+- 2026-12-16 – Miss review → GPT 0 misses = walls in dark regions (wall detector is brightness-biased); GPT 1 misses = regular vertical-stripe patches (not only flat); GPT 2 misses = model picks horizontal stripes, GPT 2 picks vertical → stripe orientation missing.
 - 2026-12-16 – Visual read of winner sheets → GPT 0: thin dark curved lines (domain walls) and Y-junctions; GPT 1: flat/featureless patches or thick straight edges; GPT 2: periodic stripes (bright vertical, dark diagonal).

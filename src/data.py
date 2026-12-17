@@ -11,6 +11,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "dataset"
 PREVIEW = ROOT / "dataset_preview"
+RESULTS = ROOT / "results"
 SCAN_PATH = DATASET / "scan_main_0000.ibw"
 
 CHANNELS = ("Height", "Amplitude1", "Amplitude2", "Phase1", "Phase2", "Frequency")
