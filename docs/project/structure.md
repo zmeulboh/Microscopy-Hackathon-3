@@ -1,32 +1,39 @@
 # Project structure
 
-| Path | Purpose |
+```
+dataset/            organizer data (scan + 10 decision traces), unchanged
+task/               organizer brief and starter notebook
+dataset_preview/    generated previews of the data and the feature table
+docs/research/      report.md – the write-up
+notebooks/          solution.ipynb – walkthrough with live code and figures
+results/
+  final/            final results, figures and saved models
+  experiments/      outputs of the supporting experiments
+  cache/            cached CNN scores (and window features, regenerable)
+src/
+  data/             loading.py (scan, traces, candidate positions), feature_table.py, window_grid.py
+  features/         patch.py (patch features), sets.py (named feature sets)
+  models/           choice.py (softmax choice model, CV, metrics), selection.py, standardize.py,
+                    black_box.py (boosting, CNN), reward_model.py, cnn_model.py, cache.py
+  pipelines/        final_analysis.py (main results), round1.py (first analysis), run_all.py
+  experiments/      one script per supporting analysis
+  visualization/    style.py; previews/ (dataset_preview/); figures/ (final figures)
+  tools/            predict.py (predict new traces)
+tests/              tests of the core computations
+```
+
+## Entry points (run from the repo root)
+
+| Command | Output |
 |---|---|
-| `README.md` | Project overview and challenge summary. |
-| `requirements.txt` | Python dependencies. |
-| `dataset/` | Original organizer data, kept unchanged: AFM scan (`scan_main_0000.ibw`), 3 GPT traces, 7 simulated traces (`.pkl`). |
-| `task/` | Organizer materials: challenge brief, introduction, starter notebook. |
-| `src/data.py` | Loading the scan, traces, and the candidate table (location of every candidate in the scan). |
-| `src/features.py` | Interpretable per-patch features: generic, walls, stripes, flatness, composition (Amplitude2 only). |
-| `src/feature_table.py` | One table of every candidate × every feature, incl. controls, history and unseen-channel context; feature groups. |
-| `src/choice_model.py` | Softmax choice model (the reward formula), tie-aware metrics, repeated cross-validation. |
-| `src/ceiling.py` | Black-box ceiling: gradient boosting on features or raw-pixel PCA components. |
-| `src/fit_models.py` | Runs formula, baselines and ceiling for all traces → `results/`. `python -m src.fit_models` (~5 min). |
-| `results/` | Model outputs: `accuracy.*`, `weights.*`, `misses_gpt_*.png`, `summary.md`. |
-| `src/visualization/` | Scripts that render `dataset_preview/`. Run from repo root: `python -m src.visualization.<script>`. |
-| `src/visualization/preview_main_scan.py` | → `scan/`: all 6 channels with histograms, 16-bit Amplitude2 PNG. |
-| `src/visualization/preview_candidates.py` | → `candidates/`: candidate positions CSV, example steps and all winners per trace. |
-| `src/visualization/preview_trajectories.py` | → `trajectories/`: selected paths, selection density (all runs; GPT 0 and GPT 1 alone), offered-window density (one per candidate pool), selected/offered ratio maps. |
-| `src/visualization/preview_patch_stats.py` | → `stats/` + `summary.md`: feature table, winner percentile heatmap, single-feature accuracy, distributions, correlation, feature examples, wall detection check, trace overlap. |
-| `dataset_preview/` | Generated, human-readable view of the dataset (outputs of the scripts above). |
-| `docs/logs/development.md` | Dated log of everything we did: code, generated outputs, setup. |
-| `docs/logs/experiments.md` | Dated log of analysis attempts (hypotheses, features, models) and their outcome. |
-| `docs/project/structure.md` | This file. |
-| `docs/research/` | Key findings: `results.md` (numbers), `conclusions.md` (interpretation). |
+| `python -m src.pipelines.run_all` | everything below, in order (~40 min, CPU) |
+| `python -m src.visualization.previews.patch_stats` | feature table, `dataset_preview/stats/` |
+| `python -m src.data.window_grid` | features of every scan window (for reward maps) |
+| `python -m src.pipelines.final_analysis` | `results/final/` |
+| `python -m src.experiments.<name>` | `results/experiments/` |
+| `python -m src.tools.predict trace.pkl --agent <trace>` | predictions for a new trace |
+| `python -m pytest tests` | tests |
 
-## Logic
+## Layering
 
-- Inputs (`dataset/`, `task/`) are never edited; everything we produce lives in `src/`, `dataset_preview/` or `docs/`.
-- `src/data.py`, `src/features.py`, `src/feature_table.py` are shared building blocks; scripts in `src/visualization/` only render the data, `src/fit_models.py` produces model results.
-- `dataset_preview/` is fully reproducible from the scripts.
-- `logs/` is a quick working memory; `research/` holds only the findings worth presenting.
+`data`, `features` and `models` are the library; `pipelines`, `experiments`, `visualization` and `tools` build on them and never on each other's scripts. Every script has a `main()` and is run with `python -m`.
